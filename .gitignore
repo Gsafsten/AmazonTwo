@@ -1,0 +1,19 @@
+# --- Frontend (Node/React) ---
+.vs/
+node_modules/
+dist/
+.env
+.DS_Store
+*.vsidx
+
+# --- Backend (C# / .NET) ---
+bin/
+obj/
+appsettings.Development.json
+*.user
+*.suo
+
+# --- Database ---
+# Note: Usually you DON'T gitignore the .sqlite file for school projects 
+# if the teacher needs to see your data, but in professional work, 
+# you would add *.sqlite here.
