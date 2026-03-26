@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import type { Book } from "./types/Books";
+import type { Book } from "../types/Books";
 import 'bootstrap/dist/css/bootstrap.min.css';
+import { useNavigate } from "react-router-dom";
 
-function BookList() {
+function BookList({ selectedCategories }: { selectedCategories: string[] }) {
     const [books, setBooks] = useState<Book[]>([]);
     const [pageSize, setPageSize] = useState<number>(5);
     const [pageNumber, setPageNumber] = useState<number>(1);
@@ -10,26 +11,39 @@ function BookList() {
     const [totalPages, setTotalPages] = useState<number>(0);
     const [searchTerm, setSearchTerm] = useState<string>("");
     const [sortBy, setSortBy] = useState<string>("title");
+    const [loading, setLoading] = useState<boolean>(false);
+    const navigate = useNavigate();
 
     useEffect(() => {
         const fetchBooks = async () => {
+            // Bootstrap Spinner Feature #1 - Show loading spinner while fetching books
+            setLoading(true);
+
+            const categoryParams = selectedCategories.map(cat => `categories=${encodeURIComponent(cat)}`).join('&');
+
             // Ensure this port matches your backend terminal output
-            const response = await fetch(`https://localhost:5000/Amazon/AllBooks?pageSize=${pageSize}&pageNumber=${pageNumber}&searchTerm=${searchTerm}&sortBy=${sortBy}`);
+            const response = await fetch(`https://localhost:5000/Amazon/AllBooks?pageSize=${pageSize}&pageNumber=${pageNumber}&searchTerm=${searchTerm}&sortBy=${sortBy}${selectedCategories.length ? `&${categoryParams}` : ''}`);
             const data = await response.json();
             
             // Note: We use .Books and .TotalBooks to match your C# names exactly
-            setBooks(data.books || data.Books);
+            const booksArray = data.books || data.Books;
+            console.log("Books array from API:", booksArray);
+            if (booksArray && booksArray.length > 0) {
+                console.log("First book object:", booksArray[0]);
+            }
+            setBooks(booksArray);
             setTotalBooks(data.totalBooks || data.TotalBooks);
             
             const count = data.totalBooks || data.TotalBooks;
             setTotalPages(Math.ceil(count / pageSize));
+            setLoading(false);
         };
         fetchBooks();
-    }, [searchTerm,pageSize, pageNumber, sortBy]);
+    }, [searchTerm,pageSize, pageNumber, sortBy, selectedCategories]);
 
     return (
         <div className="container mt-4">
-            <h1>AmazonTwo Books</h1>
+            
             <p className="text-muted">Showing {books.length} of {totalBooks} books</p>
             <br />
 
@@ -58,9 +72,17 @@ function BookList() {
                 </select>
             </div>
 
-            <div className="row">
-                {books.map((b) => (
-                    <div className="col-md-4 mb-4" key={b.bookId}>
+            {/* Bootstrap Spinner - Shows loading indicator while fetching books */}
+            {loading ? (
+                <div className="d-flex justify-content-center align-items-center" style={{ height: '400px' }}>
+                    <div className="spinner-border text-primary" role="status">
+                        <span className="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+            ) : (
+                <div className="row">
+                    {books.map((b) => (
+                    <div className="col-md-4 mb-4" key={b.bookID}>
                         <div className="card h-100 shadow-sm">
                             <div className="card-body">
                                 <h5 className="card-title text-primary">{b.title}</h5>
@@ -73,11 +95,16 @@ function BookList() {
                                     <li><strong>Page Count:</strong> {b.pageCount}</li>
                                     <li className="mt-2 text-success h5"><strong>Price:</strong> ${b.price?.toFixed(2)}</li>
                                 </ul>
+                                <button className="btn btn-primary" onClick={() => navigate(`/purchase/${b.title}/${b.bookID}`)}>
+                                    Purchase
+                                </button>
+
                             </div>
                         </div>
                     </div>
                 ))}
             </div>
+            )}
 
             <div className="d-flex align-items-center gap-2 mt-4">
                 <button 
