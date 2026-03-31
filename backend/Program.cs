@@ -12,8 +12,14 @@ builder.Services.AddOpenApi();
 builder.Services.AddDbContext<AmazonDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("BookStoreConnection")));
 
-builder.Services.AddCors();
-
+builder.Services.AddCors(Options =>
+ Options.AddPolicy("AllowReactAppBlah",
+Policy =>
+{
+    Policy.WithOrigins("http://localhost:3000")
+    .AllowAnyMethod()
+    .AllowAnyHeader();
+}));
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -22,7 +28,7 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
-app.UseCors(x => x.WithOrigins("http://localhost:3000").AllowAnyMethod().AllowAnyHeader());
+app.UseCors("AllowReactAppBlah");
 
 app.UseHttpsRedirection();
 

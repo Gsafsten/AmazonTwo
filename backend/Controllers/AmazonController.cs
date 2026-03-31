@@ -1,6 +1,7 @@
 ﻿using backend.Data;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore.Query;
 
 namespace backend.Controllers
 {
@@ -46,7 +47,7 @@ namespace backend.Controllers
                 .Skip((pageNumber - 1) * pageSize)
                 .Take(pageSize)
                 .ToList();
-            
+
             var totalNumberBooks = query.Count();
 
             var someObject = new
@@ -59,7 +60,7 @@ namespace backend.Controllers
         }
 
         [HttpGet("GetBookTypes")]
-        public IActionResult GetBookTypes ()
+        public IActionResult GetBookTypes()
         {
             var bookTypes = _amazonContext.Books
                 .Select(b => b.Category)
@@ -78,6 +79,50 @@ namespace backend.Controllers
                 return NotFound(new { message = "Book not found" });
             }
             return Ok(book);
+        }
+
+        [HttpPost("Add")]
+        public IActionResult AddBook([FromBody] Book newBook)
+        {
+            _amazonContext.Books.Add(newBook);
+            _amazonContext.SaveChanges();
+            return Ok(newBook);
+        }
+
+        [HttpPut("Update/{BookID}")]
+        public IActionResult UpdateBook(int BookID, [FromBody] Book updatedBook)
+        {
+            var existingBook = _amazonContext.Books.Find(BookID);
+            if (existingBook == null)
+            {
+                return NotFound(new { message = "Book not found" });
+            }
+            // Update the properties of the existing book with the values from updatedBook
+            existingBook.Title = updatedBook.Title;
+            existingBook.Author = updatedBook.Author;
+            existingBook.Publisher = updatedBook.Publisher;
+            existingBook.ISBN = updatedBook.ISBN;
+            existingBook.Classification = updatedBook.Classification;
+            existingBook.Category = updatedBook.Category;
+            existingBook.PageCount = updatedBook.PageCount;
+            existingBook.Price = updatedBook.Price;
+
+            _amazonContext.Books.Update(existingBook);
+            _amazonContext.SaveChanges();
+            return Ok(existingBook);
+        }
+
+        [HttpDelete("Delete/{BookID}")]
+        public IActionResult DeleteBook(int BookID)
+        {
+            var book = _amazonContext.Books.Find(BookID);
+            if (book == null)
+            {
+                return NotFound(new { message = "Book not found" });
+            }
+            _amazonContext.Books.Remove(book);
+            _amazonContext.SaveChanges();
+            return NoContent();
         }
     }
 }

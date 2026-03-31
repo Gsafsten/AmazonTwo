@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import type { Book } from "../types/Books";
 import 'bootstrap/dist/css/bootstrap.min.css';
 import { useNavigate } from "react-router-dom";
+import { fetchBooks } from "../api/BooksAPI";
+import Pagination from "./Pagination";
 
 function BookList({ selectedCategories }: { selectedCategories: string[] }) {
     const [books, setBooks] = useState<Book[]>([]);
@@ -11,35 +13,46 @@ function BookList({ selectedCategories }: { selectedCategories: string[] }) {
     const [totalPages, setTotalPages] = useState<number>(0);
     const [searchTerm, setSearchTerm] = useState<string>("");
     const [sortBy, setSortBy] = useState<string>("title");
-    const [loading, setLoading] = useState<boolean>(false);
     const navigate = useNavigate();
+    const [loading, setLoading] = useState<boolean>(false);
+    const [error, setError] = useState<string | null>(null);
+    
 
     useEffect(() => {
-        const fetchBooks = async () => {
+        const loadBooks = async () => {
             // Bootstrap Spinner Feature #1 - Show loading spinner while fetching books
-            setLoading(true);
+            
+            try {
+                setLoading(true);
+                const data = await fetchBooks(pageSize, pageNumber, selectedCategories, searchTerm, sortBy);
+            
 
-            const categoryParams = selectedCategories.map(cat => `categories=${encodeURIComponent(cat)}`).join('&');
 
-            // Ensure this port matches your backend terminal output
-            const response = await fetch(`https://localhost:5000/Amazon/AllBooks?pageSize=${pageSize}&pageNumber=${pageNumber}&searchTerm=${searchTerm}&sortBy=${sortBy}${selectedCategories.length ? `&${categoryParams}` : ''}`);
-            const data = await response.json();
+            
             
             // Note: We use .Books and .TotalBooks to match your C# names exactly
-            const booksArray = data.books || data.Books;
+            console.log("Full API response:", data);
+            const booksArray = data.Books || data.books || [];
             console.log("Books array from API:", booksArray);
             if (booksArray && booksArray.length > 0) {
                 console.log("First book object:", booksArray[0]);
             }
             setBooks(booksArray);
-            setTotalBooks(data.totalBooks || data.TotalBooks);
+            setTotalBooks(data.TotalBooks || data.totalBooks || 0);
             
-            const count = data.totalBooks || data.TotalBooks;
+            const count = data.TotalBooks || data.totalBooks || 0;
             setTotalPages(Math.ceil(count / pageSize));
             setLoading(false);
+            } catch (error) {
+                setError((error as Error).message || "An error occurred while fetching books.");
+            } finally {
+                setLoading(false);
+            }
         };
-        fetchBooks();
+        loadBooks();
     }, [searchTerm,pageSize, pageNumber, sortBy, selectedCategories]);
+
+    if (error) return <p className="text-danger">Error: {error}</p>
 
     return (
         <div className="container mt-4">
@@ -80,6 +93,7 @@ function BookList({ selectedCategories }: { selectedCategories: string[] }) {
                     </div>
                 </div>
             ) : (
+                <>
                 <div className="row">
                     {books.map((b) => (
                     <div className="col-md-4 mb-4" key={b.bookID}>
@@ -98,58 +112,22 @@ function BookList({ selectedCategories }: { selectedCategories: string[] }) {
                                 <button className="btn btn-primary" onClick={() => navigate(`/purchase/${b.title}/${b.bookID}`)}>
                                     Purchase
                                 </button>
-
                             </div>
                         </div>
                     </div>
                 ))}
-            </div>
+                </div>
+                <Pagination 
+                    currentPage={pageNumber} 
+                    totalPages={totalPages} 
+                    pageSize={pageSize} 
+                    onPageChange={setPageNumber} 
+                    onPageSizeChange={newSize => {setPageSize(newSize); setPageNumber(1);}}
+                />
+                </>
             )}
 
-            <div className="d-flex align-items-center gap-2 mt-4">
-                <button 
-                    className="btn btn-secondary"
-                    onClick={() => setPageNumber(pageNumber - 1)} 
-                    disabled={pageNumber === 1}
-                >
-                    Previous
-                </button>
-
-                {[...Array(totalPages)].map((_, num) => (
-                    <button 
-                        key={num} 
-                        className={`btn ${pageNumber === num + 1 ? 'btn-primary' : 'btn-outline-primary'}`}
-                        onClick={() => setPageNumber(num + 1)} 
-                        disabled={pageNumber === num + 1}
-                    >
-                        {num + 1}
-                    </button>
-                ))}
-
-                <button 
-                    className="btn btn-secondary"
-                    onClick={() => setPageNumber(pageNumber + 1)} 
-                    disabled={pageNumber === totalPages}
-                >
-                    Next
-                </button>
-
-                <div className="ms-auto">
-                    <label className="me-2">Books per page:</label>
-                    <select 
-                        className="form-select d-inline-block w-auto"
-                        value={pageSize} 
-                        onChange={(e) => {
-                            setPageSize(Number(e.target.value));
-                            setPageNumber(1); // Reset to page 1 when resizing
-                        }}
-                    >
-                        <option value="5">5</option>
-                        <option value="10">10</option>
-                        <option value="20">20</option>
-                    </select>
-                </div>
-            </div>
+            
         </div>
     );
 }
