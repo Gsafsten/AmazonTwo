@@ -1,0 +1,4 @@
+{
+    "appService.defaultWebAppToDeploy": "/subscriptions/36685670-97c4-483e-95cc-73ea003e3ea2/resourceGroups/appsvc_windows_australiaeast/providers/Microsoft.Web/sites/AmazonTwo-Safsten-V3",
+    "appService.deploySubpath": "backend\\publish"
+}

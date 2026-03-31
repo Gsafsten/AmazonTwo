@@ -5,7 +5,7 @@ interface FetchBooksResponse {
   TotalBooks: number;
 }
 
-const API_BASE_URL = "https://localhost:5000/Amazon";
+const API_BASE_URL = "https://amazontwo-safsten-v3-brfycahrdtgrh6e2.australiaeast-01.azurewebsites.net/Amazon";
 
 export const fetchBooks = async ( 
     pageSize: number,
