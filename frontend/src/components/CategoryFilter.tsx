@@ -9,7 +9,7 @@ function CategoryFilter({ selectedCategories, setSelectedCategories }: { selecte
     useEffect(() => {
         const fetchCategories = async () => {
             try {
-              const response = await fetch("https://localhost:5000/Amazon/GetBookTypes");
+              const response = await fetch("https://amazontwo-safsten-v3-brfycahrdtgrh6e2.australiaeast-01.azurewebsites.net/Amazon/GetBookTypes");
             const data = await response.json();
             console.log("Fetched categories:", data);
             setCategories(data);  
