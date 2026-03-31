@@ -32,15 +32,21 @@ function BookList({ selectedCategories }: { selectedCategories: string[] }) {
             
             // Note: We use .Books and .TotalBooks to match your C# names exactly
             console.log("Full API response:", data);
-            const booksArray = data.Books;
+            console.log("Response type:", typeof data);
+            console.log("Response keys:", Object.keys(data));
+            
+            // Handle both array response and object with Books property
+            let booksArray = Array.isArray(data) ? data : (data.Books || data.books || []);
             console.log("Books array from API:", booksArray);
             if (booksArray && booksArray.length > 0) {
                 console.log("First book object:", booksArray[0]);
             }
             setBooks(booksArray);
-            setTotalBooks(data.TotalBooks);
             
-            const count = data.TotalBooks;
+            let totalBooks = Array.isArray(data) ? data.length : (data.TotalBooks || data.totalBooks || 0);
+            setTotalBooks(totalBooks);
+            
+            const count = totalBooks;
             setTotalPages(Math.ceil(count / pageSize));
             setLoading(false);
             } catch (error) {

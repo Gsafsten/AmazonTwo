@@ -1,8 +1,10 @@
 import type { Book } from "../types/Books";
 
 interface FetchBooksResponse {
-  Books: Book[];
-  TotalBooks: number;
+  Books?: Book[];
+  books?: Book[];
+  TotalBooks?: number;
+  totalBooks?: number;
 }
 
 const API_BASE_URL = "https://amazontwo-safsten-v3-brfycahrdtgrh6e2.australiaeast-01.azurewebsites.net/Amazon";

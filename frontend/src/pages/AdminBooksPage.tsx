@@ -26,13 +26,18 @@ useEffect(() =>{
             setLoading(true);
             const data = await fetchBooks(pageSize, pageNumber, []);
             console.log("Admin - API Response:", data);
+            console.log("Response type:", typeof data);
             console.log("Response keys:", Object.keys(data));
-            const booksArray = data.Books;
+            
+            // Handle both array response and object with Books property
+            const booksArray = Array.isArray(data) ? data : (data.Books || data.books || []);
             console.log("Books array:", booksArray);
             console.log("Is array?", Array.isArray(booksArray));
             setBooks(Array.isArray(booksArray) ? booksArray : []);
-            setTotalBooks(data.TotalBooks);
-            const count = data.TotalBooks;
+            
+            const totalBooksCount = Array.isArray(data) ? data.length : (data.TotalBooks || data.totalBooks || 0);
+            setTotalBooks(totalBooksCount);
+            const count = totalBooksCount;
             setTotalPages(Math.ceil(count / pageSize));
         } catch (error) {
             setError((error as Error).message || "An error occurred while fetching books.");
@@ -80,7 +85,7 @@ const handleDelete = async (bookID: number) => {
                     onSuccess={() => {
                         setShowForm(false);
                         fetchBooks(pageSize, pageNumber, []).then(data => {
-                            const booksArray = data.Books;
+                            const booksArray = Array.isArray(data) ? data : (data.Books || data.books || []);
                             setBooks(booksArray);
                         });
                     }}
@@ -96,7 +101,10 @@ const handleDelete = async (bookID: number) => {
                     book={editingBook}
                     onSuccess={() => {
                         setEditingBook(null);
-                        fetchBooks(pageSize, pageNumber, []).then(data => setBooks(data.Books));
+                        fetchBooks(pageSize, pageNumber, []).then(data => {
+                            const booksArray = Array.isArray(data) ? data : (data.Books || data.books || []);
+                            setBooks(booksArray);
+                        });
                     }}
                     onCancel={() => setEditingBook(null)}
                 />
