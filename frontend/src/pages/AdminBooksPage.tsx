@@ -27,12 +27,12 @@ useEffect(() =>{
             const data = await fetchBooks(pageSize, pageNumber, []);
             console.log("Admin - API Response:", data);
             console.log("Response keys:", Object.keys(data));
-            const booksArray = data.Books || data.books || [];
+            const booksArray = data.Books;
             console.log("Books array:", booksArray);
             console.log("Is array?", Array.isArray(booksArray));
             setBooks(Array.isArray(booksArray) ? booksArray : []);
-            setTotalBooks(data.TotalBooks || data.totalBooks || 0);
-            const count = data.TotalBooks || data.totalBooks || 0;
+            setTotalBooks(data.TotalBooks);
+            const count = data.TotalBooks;
             setTotalPages(Math.ceil(count / pageSize));
         } catch (error) {
             setError((error as Error).message || "An error occurred while fetching books.");
@@ -80,7 +80,7 @@ const handleDelete = async (bookID: number) => {
                     onSuccess={() => {
                         setShowForm(false);
                         fetchBooks(pageSize, pageNumber, []).then(data => {
-                            const booksArray = data.books || data.Books || [];
+                            const booksArray = data.Books;
                             setBooks(booksArray);
                         });
                     }}
@@ -96,7 +96,7 @@ const handleDelete = async (bookID: number) => {
                     book={editingBook}
                     onSuccess={() => {
                         setEditingBook(null);
-                        fetchBooks(pageSize, pageNumber, []).then(data => setBooks(data.books || data.Books || []));
+                        fetchBooks(pageSize, pageNumber, []).then(data => setBooks(data.Books));
                     }}
                     onCancel={() => setEditingBook(null)}
                 />

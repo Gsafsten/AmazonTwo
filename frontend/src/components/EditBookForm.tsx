@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Book } from "../types/Books";
-import { addBook, updateBook } from "../api/BooksAPI";
+import { updateBook } from "../api/BooksAPI";
 import 'bootstrap/dist/css/bootstrap.min.css';
 
 interface EditBookFormProps {

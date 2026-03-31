@@ -13,7 +13,6 @@ function PurchasePage() {
     const {addToCart} = useCart();
     const [price, setPrice] = useState<number>(0);
     const [quantity, setQuantity] = useState<number>(1);
-    const [subtotal, setSubtotal] = useState<number>(0);
     const [loading, setLoading] = useState<boolean>(true);
 
     useEffect(() => {
@@ -21,7 +20,7 @@ function PurchasePage() {
         try {
             // Bootstrap Spinner Feature #2 - Show loading spinner while fetching book details
             setLoading(true);
-            const response = await fetch(`https://localhost:5000/Amazon/GetBook/${bookId}`);
+            const response = await fetch(`https://amazontwo-safsten-v3-brfycahrdtgrh6e2.australiaeast-01.azurewebsites.net/Amazon/GetBook/${bookId}`);
             const data = await response.json();
             console.log("Book data fetched:", data);
             setPrice(data.price || data.Price);
